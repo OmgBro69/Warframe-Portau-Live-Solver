@@ -19,7 +19,7 @@ It only looks at the screen. It does not read game memory or files, and it does 
 
 ## How to use it
 
-1. Download `Portau Solver EN.html` (English) or `Portau Solver.IT.html` (Italian).
+1. Download `Portau Solver EN.html` (English) or `Portau Solver IT.html` (Italian).
 2. Open it in Chrome, Edge or Firefox on a PC.
 3. Click **Start screen sharing** and pick the Warframe window, then open a Portau table.
    Alternatively, paste a screenshot with `Ctrl+V`, drop it on the monitor, or upload it.
