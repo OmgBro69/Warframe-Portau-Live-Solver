@@ -83,7 +83,7 @@ Guarda soltanto lo schermo: non legge la memoria o i file del gioco e non gioca 
 
 ## Come si usa
 
-1. Scarica `Portau Solver.html` (italiano) o `Portau Solver EN.html` (inglese).
+1. Scarica `Portau Solver IT.html` (italiano) o `Portau Solver EN.html` (inglese).
 2. Aprilo con Chrome, Edge o Firefox su PC.
 3. Premi **Avvia condivisione schermo** e scegli la finestra di Warframe, poi apri un tavolo di Portau.
    In alternativa incolla uno screenshot con `Ctrl+V`, trascinalo sul monitor o caricalo.
