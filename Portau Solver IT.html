@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portau Solver — Warframe (condivisione schermo)</title>
+<style>
+:root{--bg:#070a14;--panel:#0e1526;--panel2:#0a101d;--line:#1e2a44;--txt:#e4eaf5;--mut:#8a97b3;--cy:#22e0ff;--gold:#e2b84a;--red:#ff4d6d;--grn:#3ddc97;--vio:#b78cff}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 10% -5%,rgba(120,25,45,.35),transparent 60%),radial-gradient(900px 600px at 95% 105%,rgba(0,170,220,.14),transparent 60%),var(--bg);color:var(--txt);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;min-height:100vh}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#162036;border-radius:9px;padding:7px 12px}
+button:hover{border-color:#35507f;background:#1b2843}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.btn-gold{background:linear-gradient(180deg,#f0cc66,#c9982a);color:#1a1204;border-color:#f3d77e;font-weight:700}
+.btn-gold:hover{background:linear-gradient(180deg,#f7da85,#d6a536);border-color:#fff0b8}
+.btn-red{background:rgba(255,77,109,.14);border-color:rgba(255,77,109,.6);color:var(--red);font-weight:700}
+h1,h2,h3{margin:0;letter-spacing:.06em;text-transform:uppercase}
+h2{font-size:12px;color:var(--cy)} h3{font-size:12px;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 18px;background:rgba(7,10,20,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;background:linear-gradient(90deg,var(--gold),#fff1c2 45%,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:0;color:var(--mut);font-size:12px}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:#111a2e;color:var(--mut);white-space:nowrap}
+.pill.on{color:var(--grn);border-color:rgba(61,220,151,.5)} .pill.me{color:#06202a;background:var(--cy);border-color:var(--cy);font-weight:700} .pill.opp{color:var(--red);border-color:rgba(255,77,109,.5)}
+main{max-width:1500px;margin:0 auto;padding:16px 18px 40px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px}
+@media (max-width:1000px){main{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mut{color:var(--mut)} .small{font-size:12px}
+/* monitor */
+#monWrap{position:relative;margin-top:10px;border:1px solid #23406a;border-radius:12px;overflow:hidden;background:#04070f;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+#mon{width:100%;height:100%;object-fit:contain;display:none}
+#ph{text-align:center;padding:18px;color:var(--mut)} #ph b{color:var(--txt)}
+kbd{background:#1a2440;border:1px solid #33456f;border-radius:5px;padding:1px 6px;font-size:11px;color:var(--gold)}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px} .ctl label{display:flex;gap:6px;align-items:center;cursor:pointer}
+input[type=checkbox]{accent-color:var(--cy);width:15px;height:15px}
+input[type=range]{width:100%;accent-color:var(--cy)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+details{margin-top:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+summary{cursor:pointer;color:var(--gold);font-weight:600;font-size:12px;letter-spacing:.05em;text-transform:uppercase}
+.sl{margin-top:8px;font-size:12px} .sl div{display:flex;justify-content:space-between;color:var(--mut)}
+#msg{margin-top:10px;padding:9px 11px;border-radius:10px;font-size:12.5px;border:1px solid var(--line);background:var(--panel2)}
+#msg.ok{border-color:rgba(61,220,151,.45);color:#b9f3d8} #msg.warn{border-color:rgba(226,184,74,.5);color:#f5dfa0} #msg.err{border-color:rgba(255,77,109,.5);color:#ffc2cd}
+.dbg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.dbg .d{background:#060a13;border:1px solid var(--line);border-radius:8px;padding:5px;text-align:center;font-size:11px}
+.dbg canvas{width:100%;height:54px;object-fit:contain;background:#000;border-radius:5px;display:block;margin-bottom:3px}
+.dbg .unk{border-color:var(--gold)}
+/* tavolo */
+.hand{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pc{width:52px;height:70px;border-radius:8px;background:#eef3fb;color:#0d2a55;border:2px solid transparent;font-weight:800;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1;position:relative}
+.pc:hover{background:#fff;border-color:var(--cy)}
+.pc small{font-size:7.5px;font-weight:700;letter-spacing:.02em;margin-top:4px;opacity:.75}
+.pc.jk{background:linear-gradient(160deg,#f6e7a8,#c9a233);color:#2a1d00;font-size:13px}
+.pc.unk{background:#2a2410;color:var(--gold);border:2px dashed var(--gold)}
+.pc.dead{opacity:.5} .pc.hot{border-color:var(--gold);box-shadow:0 0 14px rgba(226,184,74,.7)}
+.pc.add{background:transparent;border:1px dashed #33456f;color:var(--mut);font-size:20px}
+#board{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:14px 0 4px}
+.slot{aspect-ratio:1/1.5;position:relative;padding:0;border:none;background:none;border-radius:0}
+.slot:hover{background:none} .slot:hover .dia{filter:brightness(1.35)}
+.dia{position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(160deg,#1b3f66,#0b1a30);display:flex;align-items:center;justify-content:center;color:#bfe9ff;font-weight:800;font-size:clamp(11px,1.5vw,19px)}
+.slot.c .dia{background:#eef3fb;color:#0d2a55} .slot.jm .dia{background:linear-gradient(160deg,#9ff0ff,#22b8d8);color:#03222b}
+.slot.jo .dia{background:linear-gradient(160deg,#f6e7a8,#c9a233);color:#2a1d00}
+.slot.best .dia{box-shadow:inset 0 0 0 99px rgba(226,184,74,.28)} .slot.best{filter:drop-shadow(0 0 9px rgba(226,184,74,.95));animation:pulse 1.6s ease-in-out infinite}
+.slot.thr{filter:drop-shadow(0 0 7px rgba(255,77,109,.9))}
+@keyframes pulse{50%{transform:translateY(-4px)}}
+.slot i{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-style:normal;font-size:10px;color:var(--mut)}
+.slot .tag{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:800;padding:0 5px;border-radius:99px;z-index:2}
+.tag.g{background:var(--gold);color:#1a1204} .tag.r{background:var(--red);color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut)}
+.legend b{display:inline-block;width:9px;height:9px;transform:rotate(45deg);margin-right:6px}
+/* consiglio */
+#hero{border:2px solid rgba(226,184,74,.75);background:linear-gradient(135deg,#17213a,#111a2e 55%,#2a1220);box-shadow:0 0 24px rgba(226,184,74,.22)}
+#hero .big{font-size:26px;font-weight:800;margin:6px 0 2px} #hero .big em{font-style:normal;color:var(--gold)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;padding:4px 9px;border-radius:8px;background:#0a101d;border:1px solid var(--line)}
+.chip b{color:var(--gold)} .chip.g b{color:var(--grn)} .chip.r b{color:var(--red)}
+.mv{display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin-top:8px}
+.mv .n{color:var(--mut);font-weight:700} .mv .v{font-weight:800;font-size:16px} .mv.top{border-color:rgba(226,184,74,.6)}
+.pos{color:var(--grn)} .neg{color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px} @media (max-width:1250px){.two{grid-template-columns:minmax(0,1fr)}}
+.num{width:64px;text-align:center;font-size:18px;font-weight:800;background:#060a13;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px}
+select{background:#060a13;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;font:inherit}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:10px;font-size:12.5px}
+.opt>div,.opt>label{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px}
+/* picker + modal */
+#picker{position:fixed;z-index:60;display:none;background:#0b1222;border:1px solid var(--cy);border-radius:12px;padding:10px;box-shadow:0 12px 40px #000;width:232px}
+#picker .g{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:6px} #picker button{padding:7px 0;font-weight:800}
+#modal{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:16px}
+#modal .box{max-width:640px;max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:20px}
+#modal li{margin:6px 0} #modal b{color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0b1222;border:1px solid var(--grn);color:#b9f3d8;padding:8px 14px;border-radius:99px;display:none;z-index:80;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Portau Solver</h1>
+    <p>Legge il tavolo di Warframe dallo schermo condiviso e calcola la mossa migliore · tutto in locale, nessuna API</p>
+  </div>
+  <div class="hbtn">
+    <span id="turnPill" class="pill">TURNO: —</span>
+    <span id="livePill" class="pill">IN ATTESA</span>
+    <button id="bShare" class="btn-gold">▶ Avvia condivisione schermo</button>
+    <button id="bStop" class="btn-red" style="display:none">■ Interrompi</button>
+    <button id="bRules">Regole</button>
+  </div>
+</header>
+
+<main>
+<section class="col">
+  <div class="card">
+    <div class="row"><h2>Monitor visione</h2><span class="pill mono" id="lat">— ms</span></div>
+    <div id="monWrap">
+      <canvas id="mon"></canvas>
+      <div id="ph"><b>Condividi la finestra di Warframe</b><br>oppure incolla uno screenshot con <kbd>Ctrl+V</kbd>, trascinalo qui o caricalo.<br><span class="small">Consigliato: gioco in modalità “finestra senza bordi”, 16:9.</span></div>
+    </div>
+    <div class="ctl">
+      <label><input type="checkbox" id="cAuto" checked> Scansione automatica</label>
+      <label><input type="checkbox" id="cHud" checked> Riquadri di rilevamento</label>
+      <label><input type="checkbox" id="cBeep" checked> Beep al mio turno</label>
+    </div>
+    <div class="grid2">
+      <button id="bScan" title="Barra spaziatrice">⟳ Scansiona ora <span class="mut small">(Spazio)</span></button>
+      <button id="bFile">⬆ Carica screenshot</button>
+      <input type="file" id="fFile" accept="image/*" hidden>
+    </div>
+    <div id="msg">Pronto. La posizione mostrata a destra è quella del tuo screenshot di esempio.</div>
+
+    <details>
+      <summary>Calibrazione riquadri</summary>
+      <p class="small mut" style="margin:8px 0 0">Se i riquadri sul monitor non coincidono con carte e rombi, spostali qui. Le mani vengono cercate automaticamente dentro la loro fascia.</p>
+      <div class="sl"><div><span>Spostamento orizzontale</span><span id="vOx" class="mono">0.0%</span></div><input type="range" id="rOx" min="-10" max="10" step="0.1" value="0"></div>
+      <div class="sl"><div><span>Spostamento verticale</span><span id="vOy" class="mono">0.0%</span></div><input type="range" id="rOy" min="-10" max="10" step="0.1" value="0"></div>
+      <div class="sl"><div><span>Scala interfaccia</span><span id="vSc" class="mono">100%</span></div><input type="range" id="rSc" min="70" max="130" step="0.5" value="100"></div>
+      <div class="sl"><div><span>Soglia “bianco carta”</span><span id="vWt" class="mono">175</span></div><input type="range" id="rWt" min="130" max="225" step="5" value="175"></div>
+      <div class="row" style="margin-top:8px"><button id="bCalReset">Ripristina calibrazione</button><button id="bForget">Dimentica carte insegnate (<span id="nTpl">0</span>)</button></div>
+    </details>
+
+    <details open>
+      <summary>Carte lette (clicca una carta a destra per correggerla)</summary>
+      <div class="small mut" style="margin-top:6px">Avversario</div><div class="dbg" id="dbgOpp"></div>
+      <div class="small mut" style="margin-top:6px">Tu</div><div class="dbg" id="dbgMe"></div>
+      <p class="small mut" style="margin:8px 0 0">Quando correggi una carta letta male, il solver <b style="color:var(--txt)">la memorizza</b> e da lì in poi la riconosce. Figure e Jolly sono riconosciuti dall'illustrazione.</p>
+    </details>
+  </div>
+
+  <div class="card">
+    <div class="row"><h3>Partita</h3><button id="bDemo" class="small">Posizione di esempio</button></div>
+    <div class="opt">
+      <div>I miei punti<br><input class="num mono" type="number" id="iMe" min="0" max="199" value="11" aria-label="I miei punti"></div>
+      <div>Punti avversario<br><input class="num mono" type="number" id="iOpp" min="0" max="199" value="16" aria-label="Punti avversario"></div>
+      <div>Scambi rimasti<br><select id="sTr" aria-label="Scambi rimasti"><option>4</option><option>3</option><option>2</option><option>1</option><option>0</option></select></div>
+      <div>Turno<br><select id="sTurn" aria-label="Turno"><option value="auto">Automatico</option><option value="me">Mio</option><option value="opp">Avversario</option></select></div>
+      <label><input type="checkbox" id="cSteal"> Rubare un Jolly fa finire il turno</label>
+      <div>Profondità analisi<br><select id="sDepth" aria-label="Profondità analisi"><option value="4">4 mosse</option><option value="6">6 mosse</option><option value="8" selected>8 mosse</option></select></div>
+    </div>
+    <p class="small mut" style="margin:10px 0 0">I punti non vengono letti dallo schermo: servono solo per mostrarti il distacco, la mossa migliore non cambia.</p>
+  </div>
+</section>
+
+<section class="col">
+  <div class="card">
+    <div class="row"><h2 style="color:var(--red)">Mano avversario</h2><div class="hand" id="hOpp"></div></div>
+    <div id="board"></div>
+    <div class="legend">
+      <span><b style="background:var(--gold)"></b>mossa consigliata</span>
+      <span><b style="background:var(--red)"></b>slot da 7 per l'avversario</span>
+      <span><b style="background:#22b8d8"></b>Jolly mio</span>
+      <span><b style="background:#c9a233"></b>Jolly avversario (rubabile)</span>
+      <span>numero sotto il rombo = punti se ci giochi ora</span>
+      <span>clic su un rombo: vuoto → carta → Jolly avv. → Jolly mio</span>
+    </div>
+    <div class="row" style="margin-top:14px"><h2>La mia mano</h2><div class="hand" id="hMe"></div></div>
+  </div>
+
+  <div class="card" id="hero"></div>
+
+  <div class="two">
+    <div class="card"><div class="row"><h2>Tutte le mie mosse</h2><span class="small mut mono" id="depthLbl"></span></div><div id="moves"></div></div>
+    <div class="col">
+      <div class="card" id="threat"></div>
+      <div class="card" id="trade"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="picker"><div class="row"><b id="pkTitle" class="small"></b><button id="pkX" style="padding:2px 8px">×</button></div><div class="g" id="pkGrid"></div></div>
+<div id="modal"><div class="box">
+  <div class="row"><h3 style="font-size:15px">Regole di Portau</h3><button id="mX">×</button></div>
+  <ul>
+    <li>Il tavolo ha <b>13 slot</b>, da Asso a Re. Ogni carta va <b>solo nello slot del suo valore</b>; il seme non conta.</li>
+    <li>Si gioca una carta per turno, a turni alterni, finché i 13 slot sono pieni. Vince chi ha più punti.</li>
+    <li><b>2 punti</b>: la carta non sta fra due slot occupati (da un lato non c'è nessuna carta).</li>
+    <li><b>4 punti</b>: la carta sta fra due slot occupati, ma gli spazi vuoti a sinistra e a destra sono diversi.</li>
+    <li><b>7 punti</b>: la carta sta fra due slot occupati con lo <b>stesso numero di spazi vuoti</b> sui due lati (anche zero: un 3 fra 2 e 4 vale 7).</li>
+    <li><b>Jolly</b>: va in qualunque slot vuoto e fa punti come una carta normale. L'avversario può <b>rubarlo</b> giocando la carta vera di quello slot: non fa punti, ma il Jolly passa in mano a lui.</li>
+    <li><b>Scambio</b>: cambi una carta pagando <b>1 punto</b>, al massimo 4 volte a partita. La carta pescata si può giocare subito.</li>
+    <li><b>Trade all &amp; end turn</b>: solo se non hai carte giocabili. Peschi quattro carte nuove, gratis, ma salti il turno.</li>
+  </ul>
+  <p class="small mut">Fonte delle regole: guida di Into Indie Games. La guida non chiarisce se rubare un Jolly consuma il turno: scegli tu nell'opzione “Rubare un Jolly fa finire il turno”.</p>
+</div></div>
+<div id="toast"></div>
+<video id="vid" autoplay playsinline muted style="display:none"></video>
+
+<script>
+// ===================== VISIONE LOCALE (funzioni pure su RGBA) =====================
+const RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const GW = 14, GH = 18; // griglia normalizzata dei glifi
+
+function makeMapper(W, H, cal) {
+  const refH = H * cal.scale, refW = refH * 16 / 9;
+  return {
+    x: nx => W / 2 + (nx - 0.5) * refW + cal.ox * W,
+    y: ny => H / 2 + (ny - 0.5) * refH + cal.oy * H,
+    w: nw => nw * refW, h: nh => nh * refH
+  };
+}
+function clampRect(img, x0, y0, x1, y1) {
+  x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0));
+  x1 = Math.min(img.width, Math.round(x1)); y1 = Math.min(img.height, Math.round(y1));
+  return { x0, y0, x1: Math.max(x1, x0), y1: Math.max(y1, y0) };
+}
+function isWhitePx(d, i, wt) { return d[i] > wt - 30 && d[i + 1] > wt && d[i + 2] > wt + 10; }
+function isYellowPx(d, i) {
+  const r = d[i], g = d[i + 1], b = d[i + 2];
+  return g > 80 && r > 50 && (r + g) / 2 - b > 40 && Math.abs(r - g) < 60;
+}
+function isInkPx(d, i) { return d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114 < 150; }
+
+function rectStats(img, R, wt) {
+  const d = img.data, W = img.width; let n = 0, wh = 0, ye = 0;
+  for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < R.x1; x++) {
+    const i = (y * W + x) * 4; n++;
+    if (isWhitePx(d, i, wt)) wh++; else if (isYellowPx(d, i)) ye++;
+  }
+  return { white: wh / Math.max(1, n), yellow: ye / Math.max(1, n) };
+}
+
+// Maschera inchiostro di una regione, con rimozione dei componenti che toccano il bordo
+function inkMask(img, R, dropBorder) {
+  const w = R.x1 - R.x0, h = R.y1 - R.y0, d = img.data, W = img.width;
+  const m = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++)
+    if (isInkPx(d, ((R.y0 + y) * W + R.x0 + x) * 4)) m[y * w + x] = 1;
+  // componenti connessi (8-conn)
+  const lab = new Int32Array(w * h), stack = []; let nl = 0;
+  const minArea = Math.max(3, w * h * 0.002);
+  for (let s = 0; s < w * h; s++) {
+    if (!m[s] || lab[s]) continue;
+    nl++; lab[s] = nl; stack.push(s); const px = [s]; let border = false;
+    while (stack.length) {
+      const p = stack.pop(), py = (p / w) | 0, pxx = p - py * w;
+      if (pxx === 0 || py === 0 || pxx === w - 1 || py === h - 1) border = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const qx = pxx + dx, qy = py + dy;
+        if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
+        const q = qy * w + qx;
+        if (m[q] && !lab[q]) { lab[q] = nl; stack.push(q); px.push(q); }
+      }
+    }
+    if ((dropBorder && border) || px.length < minArea) for (const p of px) m[p] = 0;
+  }
+  return { m, w, h };
+}
+
+// Primo "blocco di righe" con inchiostro (il glifo sopra il seme) -> griglia normalizzata
+function topGlyph(mask) {
+  const { m, w, h } = mask;
+  const rows = new Int32Array(h);
+  for (let y = 0; y < h; y++) { let c = 0; for (let x = 0; x < w; x++) c += m[y * w + x]; rows[y] = c; }
+  const maxGap = Math.max(1, Math.round(h * 0.035));
+  let y0 = -1, y1 = -1, gap = 0;
+  for (let y = 0; y < h; y++) {
+    if (rows[y] > 0) { if (y0 < 0) y0 = y; y1 = y; gap = 0; }
+    else if (y0 >= 0) { gap++; if (gap > maxGap) { if (y1 - y0 + 1 >= Math.max(4, h * 0.12)) break; y0 = -1; y1 = -1; gap = 0; } }
+  }
+  if (y0 < 0 || y1 - y0 + 1 < 4) return null;
+  let x0 = w, x1 = -1;
+  for (let y = y0; y <= y1; y++) for (let x = 0; x < w; x++) if (m[y * w + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; }
+  const gw = x1 - x0 + 1, gh = y1 - y0 + 1;
+  if (gw < 2) return null;
+  const grid = gridFromBox(m, w, h, x0, y0, x1, y1);
+  return { grid, aspect: gw / gh, hFrac: gh / h, box: { x0, y0, x1, y1 } };
+}
+
+
+function components(mask) {
+  const { m, w, h } = mask, lab = new Int32Array(w * h), comps = [], stack = [];
+  for (let s = 0; s < w * h; s++) {
+    if (!m[s] || lab[s]) continue;
+    const id = comps.length + 1, c = { id, x0: w, y0: h, x1: -1, y1: -1, area: 0, border: false };
+    lab[s] = id; stack.push(s);
+    while (stack.length) {
+      const p = stack.pop(), py = (p / w) | 0, px = p - py * w; c.area++;
+      if (px < c.x0) c.x0 = px; if (px > c.x1) c.x1 = px; if (py < c.y0) c.y0 = py; if (py > c.y1) c.y1 = py;
+      if (px === 0 || py === 0 || px === w - 1 || py === h - 1) c.border = true;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const qx = px + dx, qy = py + dy;
+        if (qx < 0 || qy < 0 || qx >= w || qy >= h) continue;
+        const q = qy * w + qx; if (m[q] && !lab[q]) { lab[q] = id; stack.push(q); }
+      }
+    }
+    comps.push(c);
+  }
+  return { lab, comps };
+}
+function gridFromBox(m, w, h, x0, y0, x1, y1) {
+  const gw = x1 - x0 + 1, gh = y1 - y0 + 1, grid = new Float32Array(GW * GH);
+  for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
+    const sx0 = Math.floor(x0 + gx * gw / GW), sx1 = Math.max(sx0 + 1, Math.ceil(x0 + (gx + 1) * gw / GW));
+    const sy0 = Math.floor(y0 + gy * gh / GH), sy1 = Math.max(sy0 + 1, Math.ceil(y0 + (gy + 1) * gh / GH));
+    let c = 0, n = 0;
+    for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { n++; c += m[Math.min(h - 1, y) * w + Math.min(w - 1, x)]; }
+    grid[gy * GW + gx] = c / n;
+  }
+  return grid;
+}
+// Angolo di una carta figura/Jolly: lettera in alto + conteggio lettere impilate (JOKER)
+function artCorner(img, c) {
+  const cw = c.x1 - c.x0, ch = c.y1 - c.y0;
+  const R = clampRect(img, c.x0 - cw * 0.02, c.y0 - ch * 0.04, c.x0 + cw * 0.26, c.y0 + ch * 0.62);
+  const w = R.x1 - R.x0, h = R.y1 - R.y0, d = img.data, W = img.width, m = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((R.y0 + y) * W + R.x0 + x) * 4; if (isInkPx(d, i) && !isYellowPx(d, i)) m[y * w + x] = 1; }
+  const { lab, comps } = components({ m, w, h });
+  const cand = comps.filter(k => !k.border && (k.y1 - k.y0 + 1) >= ch * 0.05 && (k.y1 - k.y0 + 1) <= ch * 0.22 && (k.x1 - k.x0 + 1) <= cw * 0.2 && (k.x1 - k.x0 + 1) >= cw * 0.025);
+  if (!cand.length) return { glyph: null, stacked: 0, sat: -1 };
+  cand.sort((a, b) => a.y0 - b.y0); const L = cand[0], lw = L.x1 - L.x0 + 1, lh = L.y1 - L.y0 + 1, lcx = (L.x0 + L.x1) / 2;
+  const stacked = cand.filter(k => k !== L && Math.abs((k.x0 + k.x1) / 2 - lcx) < lw && (k.y1 - k.y0 + 1) >= lh * 0.55).length;
+  const lm = new Uint8Array(w * h); let sat = 0, n = 0;
+  for (let i = 0; i < w * h; i++) if (lab[i] === L.id) { lm[i] = 1; const p = ((R.y0 + ((i / w) | 0)) * W + R.x0 + (i % w)) * 4; sat += Math.max(d[p], d[p + 1], d[p + 2]) - Math.min(d[p], d[p + 1], d[p + 2]); n++; }
+  return { glyph: { grid: gridFromBox(lm, w, h, L.x0, L.y0, L.x1, L.y1), aspect: lw / lh }, stacked, sat: sat / Math.max(1, n) };
+}
+
+function gridToStr(g) { let s = ""; for (let i = 0; i < g.length; i++) s += Math.min(15, Math.round(g[i] * 15)).toString(16); return s; }
+function strToGrid(s) { const g = new Float32Array(s.length); for (let i = 0; i < s.length; i++) g[i] = parseInt(s[i], 16) / 15; return g; }
+
+function matchGlyph(gl, templates, allowed) {
+  // livello 1: campioni reali (inclusi quelli insegnati dall'utente); livello 2: font sintetico
+  const best = { real: { rank: null, score: -1 }, font: { rank: null, score: -1, second: -1 } };
+  const wide = gl.aspect > 1.02;
+  for (const t of templates) {
+    if (!t.g || (allowed && !allowed.includes(t.l))) continue;
+    if (!t.grid) t.grid = strToGrid(t.g);
+    let diff = 0; for (let i = 0; i < gl.grid.length; i++) diff += Math.abs(gl.grid[i] - t.grid[i]);
+    let s = 1 - diff / gl.grid.length;
+    if (t.s) {
+      if (allowed && allowed.includes("10") && (t.l === "10") !== wide) continue;
+      const f = best.font;
+      if (s > f.score) { if (f.rank !== t.l) f.second = f.score; f.score = s; f.rank = t.l; }
+      else if (t.l !== f.rank && s > f.second) f.second = s;
+    } else {
+      s -= 0.45 * Math.abs(Math.log(gl.aspect / t.a));
+      if (s > best.real.score) best.real = { rank: t.l, score: s };
+    }
+  }
+  if (best.real.score >= 0.82) return { rank: best.real.rank, score: best.real.score, tier: "campione", margin: 1 };
+  const f = best.font;
+  if (f.rank && f.score >= 0.6) return { rank: f.rank, score: f.score, tier: "font", margin: f.score - Math.max(0, f.second) };
+  return { rank: null, score: Math.max(0, f.score), tier: "?", margin: 0 };
+}
+
+// Trova le carte di una mano: colonne bianche nella fascia -> run -> split
+function findHandCards(img, mp, band, wt) {
+  const R = clampRect(img, mp.x(band.x0), mp.y(band.sy0), mp.x(band.x1), mp.y(band.sy1));
+  const d = img.data, W = img.width, hh = R.y1 - R.y0;
+  if (hh < 3) return [];
+  const col = [];
+  for (let x = R.x0; x < R.x1; x++) { let c = 0; for (let y = R.y0; y < R.y1; y++) { const i = (y * W + x) * 4; if (isWhitePx(d, i, wt) || isYellowPx(d, i)) c++; } col.push(c / hh); }
+  // una colonna è "carta" se ha anche poco bianco (i margini sopra/sotto un'illustrazione); lo sfondo ne ha zero.
+  // Così un vero spazio fra due carte (es. dopo uno scambio) le separa, mentre un'illustrazione no.
+  const exp = mp.w(band.cardW), runs = []; let st0 = -1, last = -1, peak = 0; const tol = Math.max(2, exp * 0.03);
+  for (let i = 0; i <= col.length; i++) {
+    const on = i < col.length && col[i] > 0.07;
+    if (on) { if (st0 < 0) { st0 = i; peak = 0; } last = i; if (col[i] > peak) peak = col[i]; }
+    if (st0 >= 0 && (i === col.length || (!on && i - last > tol))) { if (peak > 0.3) runs.push([st0, last + 1]); st0 = -1; }
+  }
+  const cards = [];
+  for (const [a, b] of runs) {
+    const wd = b - a; if (wd < exp * 0.5) continue;
+    const n = Math.max(1, Math.round(wd / exp));
+    for (let k = 0; k < n; k++) cards.push({ x0: R.x0 + a + wd * k / n, x1: R.x0 + a + wd * (k + 1) / n });
+  }
+  // estensione verticale
+  const V = clampRect(img, 0, mp.y(band.y0), W, mp.y(band.y1));
+  for (const c of cards) {
+    const cx0 = Math.round(c.x0 + (c.x1 - c.x0) * 0.2), cx1 = Math.round(c.x1 - (c.x1 - c.x0) * 0.2);
+    let best = [0, -1], cur = -1, last = -1; const vg = Math.max(2, mp.h(band.cardH) * 0.15);
+    const x0 = Math.round(c.x0), x1 = Math.round(c.x1);
+    for (let y = V.y0; y <= V.y1; y++) {
+      let ok = false;
+      if (y < V.y1) { let n = 0; for (let x = x0; x < x1; x++) { const i = (y * W + x) * 4; if (isWhitePx(d, i, wt) || isYellowPx(d, i)) n++; } ok = n / Math.max(1, x1 - x0) > 0.3; }
+      if (ok) { if (cur < 0) cur = y; last = y; }
+      if (cur >= 0 && (y - last > vg || y === V.y1)) { if (last + 1 - cur > best[1] - best[0]) best = [cur, last + 1]; cur = -1; }
+    }
+    c.y0 = best[0]; c.y1 = best[1];
+  }
+  return cards.filter(c => c.y1 - c.y0 > mp.h(band.cardH) * 0.5).slice(0, 4);
+}
+
+function readHandCard(img, c, templates, wt) {
+  const cw = c.x1 - c.x0, ch = c.y1 - c.y0, cardAsp = cw / ch;
+  const st = rectStats(img, clampRect(img, c.x0 + cw * 0.25, c.y0 + ch * 0.25, c.x1 - cw * 0.25, c.y1 - ch * 0.25), wt);
+  const art = st.yellow > 0.05 || st.white < 0.55;
+  let gl = null, res = { rank: null, score: 0, margin: 0 }, rank = null, yg = null;
+  if (!art) {
+    gl = topGlyph(inkMask(img, clampRect(img, c.x0 + cw * 0.18, c.y0 + ch * 0.08, c.x1 - cw * 0.18, c.y0 + ch * 0.60), true));
+    if (gl) { gl.aspect /= cardAsp; res = matchGlyph(gl, templates, NUM_LABELS); }
+    rank = res.rank;
+  } else {
+    yg = yellowGrid(img, c);
+    const ar = matchArt(yg, templates);
+    const ac = artCorner(img, c); gl = ac.glyph;
+    if (gl) gl.aspect /= cardAsp;
+    if (ar.score >= 0.85) { rank = ar.rank; res = { rank, score: ar.score, margin: 1, tier: "figura" }; }
+    else if (gl) { res = matchGlyph(gl, templates, ["J", "Q", "K"]); rank = res.rank; }
+  }
+  return { rank, score: res.score, margin: res.margin, tier: res.tier, art, glyph: gl, box: c, yg, cw: st.white, cy: st.yellow };
+}
+const NUM_LABELS = ["A","2","3","4","5","6","7","8","9","10"], ART_LABELS = ["J","Q","K","JOKER"];
+
+const LAYOUT = {
+  boardX0: 0.0859, boardStep: 0.06897, boardY: 0.486,
+  opp: { x0: 0.28, x1: 0.74, sy0: 0.232, sy1: 0.310, y0: 0.19, y1: 0.35, cardW: 0.055, cardH: 0.095, bridge: 0.10 },
+  ply: { x0: 0.26, x1: 0.76, sy0: 0.735, sy1: 0.895, y0: 0.66, y1: 0.97, cardW: 0.084, cardH: 0.19, bridge: 0.60 },
+  avOpp: { x: 0.0875, y: 0.222 }, avPly: { x: 0.0875, y: 0.792 }
+};
+
+function boardCardBox(img, cx, cy, mp, wt) {
+  const R = clampRect(img, cx - mp.w(0.0335), cy - mp.h(0.062), cx + mp.w(0.0335), cy + mp.h(0.062));
+  const d = img.data, W = img.width, w = R.x1 - R.x0, h = R.y1 - R.y0;
+  const isC = i => isWhitePx(d, i, wt) || isYellowPx(d, i);
+  let y0 = -1, y1 = -1, x0 = -1, x1 = -1;
+  for (let y = R.y0; y < R.y1; y++) { let n = 0; for (let x = R.x0; x < R.x1; x++) if (isC((y * W + x) * 4)) n++; if (n / w > 0.4) { if (y0 < 0) y0 = y; y1 = y + 1; } }
+  if (y0 < 0) return null;
+  for (let x = R.x0; x < R.x1; x++) { let n = 0; for (let y = y0; y < y1; y++) if (isC((y * W + x) * 4)) n++; if (n / (y1 - y0) > 0.4) { if (x0 < 0) x0 = x; x1 = x + 1; } }
+  return x0 < 0 ? null : { x0, y0, x1, y1 };
+}
+// Scritta verticale "JOKER": inchiostro lungo il bordo sinistro a metà altezza (le figure lì sono bianche)
+function jokerStrip(img, bb, wt) {
+  const d = img.data, W = img.width, cw = bb.x1 - bb.x0, ch = bb.y1 - bb.y0;
+  const ya = Math.round(bb.y0 + ch * 0.33), yb = Math.round(bb.y0 + ch * 0.50);
+  let rows = 0, hit = 0;
+  for (let y = ya; y < yb; y++) {
+    let xe = -1;
+    for (let x = Math.max(0, Math.round(bb.x0 - cw * 0.05)); x < bb.x0 + cw * 0.4; x++) { const i = (y * W + x) * 4; if (isWhitePx(d, i, wt) && isWhitePx(d, i + 4, wt) && isWhitePx(d, i + 8, wt)) { xe = x; break; } }
+    if (xe < 0) continue;
+    rows++; let n = 0;
+    for (let x = xe + Math.round(cw * 0.03); x < xe + Math.round(cw * 0.15); x++) { const i = (y * W + x) * 4; if (isInkPx(d, i) && !isYellowPx(d, i)) n++; }
+    if (n >= 2) hit++;
+  }
+  return rows ? hit / rows : 0;
+}
+// Impronta dell'illustrazione: dove sta il giallo sulla carta (griglia 10x10) -> confronto col Jolly di riferimento
+function yellowGrid(img, bb) {
+  const d = img.data, W = img.width, N = 10, g = new Float32Array(N * N), cw = bb.x1 - bb.x0, ch = bb.y1 - bb.y0;
+  for (let gy = 0; gy < N; gy++) for (let gx = 0; gx < N; gx++) {
+    const x0 = Math.round(bb.x0 + cw * gx / N), x1 = Math.round(bb.x0 + cw * (gx + 1) / N), y0 = Math.round(bb.y0 + ch * gy / N), y1 = Math.round(bb.y0 + ch * (gy + 1) / N);
+    let n = 0, c = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { n++; if (isYellowPx(d, (y * W + x) * 4)) c++; }
+    g[gy * N + gx] = n ? c / n : 0;
+  }
+  return g;
+}
+function cosSim(a, b) { let ab = 0, aa = 0, bb = 0; for (let i = 0; i < a.length; i++) { ab += a[i] * b[i]; aa += a[i] * a[i]; bb += b[i] * b[i]; } return aa && bb ? ab / Math.sqrt(aa * bb) : 0; }
+function matchArt(yg, templates) {
+  let best = { rank: null, score: 0 };
+  for (const t of templates) { if (!t.y) continue; if (!t.yg) t.yg = strToGrid(t.y); const c = cosSim(yg, t.yg); if (c > best.score) best = { rank: t.l, score: c }; }
+  return best;
+}
+function classifyBoard(img, mp, wt, templates) {
+  const out = [];
+  for (let i = 0; i < 13; i++) {
+    const cx = mp.x(LAYOUT.boardX0 + i * LAYOUT.boardStep), cy = mp.y(LAYOUT.boardY);
+    const R = clampRect(img, cx - mp.w(0.019), cy - mp.h(0.036), cx + mp.w(0.019), cy + mp.h(0.036));
+    const st = rectStats(img, R, wt);
+    let state = "EMPTY", stacked = -1;
+    if (st.white > 0.25) {                 // c'è una carta (i rombi vuoti restano sotto 0.15)
+      state = "CARD";
+      if (st.white < 0.70) {               // illustrazione al centro: figura o Jolly
+        const bb = boardCardBox(img, cx, cy, mp, wt);
+        const ar = bb ? matchArt(yellowGrid(img, bb), templates.filter(t => t.y && t.l === "JOKER")) : { score: 0 };
+        stacked = ar.score;
+        if (i < 10 || ar.score >= 0.8) state = "JOKER";
+      }
+    }
+    out.push({ state, white: st.white, yellow: st.yellow, box: R, stacked });
+  }
+  return out;
+}
+
+function detectTurn(img, mp) {
+  // ornamenti ciano/bianchi ai lati dell'avatar attivo
+  const glow = (av) => {
+    let n = 0, c = 0; const d = img.data, W = img.width;
+    for (const sx of [-0.058, 0.044]) {
+      const R = clampRect(img, mp.x(av.x + sx), mp.y(av.y - 0.03), mp.x(av.x + sx + 0.014), mp.y(av.y + 0.03));
+      for (let y = R.y0; y < R.y1; y++) for (let x = R.x0; x < R.x1; x++) {
+        const i = (y * W + x) * 4; n++;
+        if (d[i + 1] > 170 && d[i + 2] > 190) c++;
+      }
+    }
+    return c / Math.max(1, n);
+  };
+  const p = glow(LAYOUT.avPly), o = glow(LAYOUT.avOpp);
+  return { player: p, opp: o, isPlayerTurn: p >= o };
+}
+
+function analyzeFrame(img, cal, templates) {
+  const mp = makeMapper(img.width, img.height, cal), wt = cal.white;
+  const board = classifyBoard(img, mp, wt, templates);
+  const opp = findHandCards(img, mp, LAYOUT.opp, wt).map(c => readHandCard(img, c, templates, wt));
+  const ply = findHandCards(img, mp, LAYOUT.ply, wt).map(c => readHandCard(img, c, templates, wt));
+  return { board, opp, ply, turn: detectTurn(img, mp) };
+}
+
+
+// ===================== MOTORE PORTAU (regole 2 / 4 / 7) =====================
+// board[i]: 0 vuoto, 1 carta, 2 Jolly mio (giocatore 0), 3 Jolly avversario (giocatore 1)
+// mani: array di indici 0..12 oppure "JOKER"
+function scoreAt(b, i) {
+  let l = i - 1; while (l >= 0 && !b[l]) l--;
+  let r = i + 1; while (r < 13 && !b[r]) r++;
+  if (l < 0 || r > 12) return 2;
+  return (i - l) === (r - i) ? 7 : 4;
+}
+function genMoves(b, hand, who) {
+  const out = [], seen = new Set();
+  for (const c of hand) {
+    if (seen.has(c)) continue; seen.add(c);
+    if (c === "JOKER") { for (let j = 0; j < 13; j++) if (!b[j]) out.push({ t: "joker", card: c, slot: j, pts: scoreAt(b, j) }); }
+    else if (!b[c]) out.push({ t: "play", card: c, slot: c, pts: scoreAt(b, c) });
+    else if (b[c] === 3 - who) out.push({ t: "steal", card: c, slot: c, pts: 0 });
+  }
+  out.sort((x, y) => y.pts - x.pts);
+  return out;
+}
+function applyMove(b, hands, who, m) {
+  const h = hands[who], k = h.indexOf(m.card), prev = b[m.slot];
+  h.splice(k, 1);
+  if (m.t === "play") b[m.slot] = 1;
+  else if (m.t === "joker") b[m.slot] = 2 + who;
+  else { b[m.slot] = 1; h.push("JOKER"); }
+  return { k, prev };
+}
+function undoMove(b, hands, who, m, u) {
+  const h = hands[who];
+  if (m.t === "steal") h.pop();
+  h.splice(u.k, 0, m.card); b[m.slot] = u.prev;
+}
+let NODES = 0;
+function negamax(b, hands, who, depth, alpha, beta, opt) {
+  NODES++;
+  if (depth <= 0 || b.every(x => x)) return 0;
+  const moves = genMoves(b, hands[who], who);
+  if (!moves.length) {
+    if (!genMoves(b, hands[1 - who], 1 - who).length) return 0;
+    const saved = hands[who]; hands[who] = []; // "trade all": mano ignota
+    const v = -negamax(b, hands, 1 - who, depth - 1, -beta, -alpha, opt);
+    hands[who] = saved; return v;
+  }
+  let best = -1e9;
+  for (const m of moves) {
+    const u = applyMove(b, hands, who, m);
+    let v;
+    if (m.t === "steal" && !opt.stealEnds) v = negamax(b, hands, who, depth - 1, alpha, beta, opt);
+    else v = m.pts - negamax(b, hands, 1 - who, depth - 1, -beta, -alpha, opt);
+    undoMove(b, hands, who, m, u);
+    if (v > best) best = v;
+    if (v > alpha) alpha = v;
+    if (alpha >= beta) break;
+  }
+  return best;
+}
+// Valuta tutte le mosse di `who` alla radice. value = differenziale punti previsto per chi muove.
+function rankMoves(board, myHand, oppHand, who, opt) {
+  const b = board.slice(), hands = [myHand.slice(), oppHand.slice()];
+  const hasJ = hands[0].includes("JOKER") || hands[1].includes("JOKER");
+  const depth = Math.min(opt.depth || 6, hasJ ? 5 : 8);
+  const res = [];
+  for (const m of genMoves(b, hands[who], who)) {
+    const u = applyMove(b, hands, who, m);
+    const same = m.t === "steal" && !opt.stealEnds;
+    const next = same ? who : 1 - who;
+    // miglior seguito del prossimo a muovere
+    let follow = null, fbest = -1e9;
+    for (const n of genMoves(b, hands[next], next)) {
+      const u2 = applyMove(b, hands, next, n);
+      const s2 = n.t === "steal" && !opt.stealEnds;
+      const v2 = s2 ? negamax(b, hands, next, depth - 2, -1e9, 1e9, opt) : n.pts - negamax(b, hands, 1 - next, depth - 2, -1e9, 1e9, opt);
+      undoMove(b, hands, next, n, u2);
+      if (v2 > fbest) { fbest = v2; follow = n; }
+    }
+    if (!follow) fbest = negamax(b, hands, next, depth - 1, -1e9, 1e9, opt); // il prossimo deve passare
+    const value = same ? fbest : m.pts - fbest;
+    undoMove(b, hands, who, m, u);
+    res.push({ ...m, value, follow, followBy: next, depth });
+  }
+  res.sort((x, y) => y.value - x.value || y.pts - x.pts);
+  return res;
+}
+
+const BUILTIN_TPL = [{"l":"8","a":0.863,"g":"00004affffc8300005bfffffff80028dfda87acfd805fff800005fff08ffb300005fff0aff8000005fff08ffb300008ffb03adfc8558dfa3000affffffff50038cffffffffa43affca857adffabffc4000008ffffff70000005ffffff80000005ffffffa0000008fffaffda7557adfd84affffffffff8003bfffffffa830"},{"l":"7","a":0.889,"g":"fffffffffffffffffffffffffffffcaaaaaaacfffa830000003bffc4000000005fff80000000008ffc3000000004cff8000000000affa3000000004fff50000000008ffb3000000003cfd50000000008ffa0000000005dfc5000000003bff80000000005fff4000000003afff000000003bfffb000000008ffff80000000"},{"l":"J","a":0.476,"g":"00ffff0000ff0088ffff8888ff0088888888ffff8800000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000088ffff88000000ffffff00008888ff88880000ffffff000000"},{"l":"5","a":0.792,"g":"ffffffffffff80bfffffffffff808fff5555aaaa304bff000000000008ff000000000008ff400000000008ffa55500000008ffffff88000008ffffffff880000000004bfff40000000004bffb40000000003fffa0000000000ffff3830000000fffabfb8000048ffb4ffffaaaacffc308bffffffff84000488bfff880000"},{"l":"10","a":1.118,"g":"0000000abf9100008301bffffb1006f308fc96ef904ef53ee1006fc19cf65fa0000bf808f68f800006fa08f69f800004fb08f7cf800004ff06f7bf400004ff04f9bf600004fc04f9bf900001cf04f96fb00008fc04f94fe10009fa03eb1bf5003ef400bc05ffaadfa004fc008ffffc1004fe4008eb910004ca4000000000"},{"l":"9","a":0.872,"g":"00038cffffc300008efffffffc5106ffe96589fff94efe400000afffbffa0000005ffffffa0000005ffffffc0000007fffbfff400001cff93bffeb9bbcffb101bfffffffff400014688afffb0000000007ffd5000000005fff3000000001cff9000000001affb3000000009fff4000000018ffff000000008daaaa000000"},{"l":"10","a":1.115,"g":"00350005a6400003c8018dffe6005cf807ffcdfe607bf82ee8129fc108f87fa0002df608f89f50000bf908f89f400006fb08f8bf400004fb08f9dc100004fb08fbfc100004fc0afaef400004fc0bf5bf400005fb0bf49f40000afb0bf48f70001cf81cf45fc3018fe35ff41bfb8aff808ff705effffc205aba005effa300"},{"l":"Q","a":0.847,"g":"000058bfb840000028dcaacfc50003af830037cd8308fb3000004cf85cc30000000afacfa000000007ffff7000000005ffff5000000005ffff8000000005ffafa000000007fc8fc40000000af83afc5000028dc503afda858cfa3000258cffffa2000000048bffb30000000003aff700000000003afc3000000000038cb4"},{"l":"A","a":1,"g":"00000dffc0000000003ffff2000000007feff600000000afbdfa00000001ef89fe10000006ff56ff5000000afe12ffa000001efb00cfe100005ff8009ff400008ff5005ff80000cff3224ffc0002ffffffffff2006ffffffffff600aff988889ffa01efd000000dfe15ff90000009ff59ff50000005ffadff20000001efe","s":1},{"l":"2","a":1,"g":"0016beffda500004dffffffffb202dfffc99dfffb19fff60001afff6effa000002effa8884000000cffa0000000003fff8000000000affd2000000009fff600000000afff700000002affe700000003dffe500000005dffd400000006fffd200000008fffc20000000affffb99999999ffffffffffffffffffffffffffff","s":1},{"l":"3","a":1,"g":"00049dffd9400002affffffff9100bfffd99dfff905fff700009ffe27dda000003fff50000000003fff40000000009ffd100001667bffd4000002fffff920000002ffffffb40000002236cffe40000000001dffb00000000009ffecdd8000000affeaffe500007fffb3efffdbbdfffe204cffffffffc400016bdffda6100","s":1},{"l":"4","a":1,"g":"00000009fffb000000005ffffb00000001dffffb00000008ffeffb0000004efe8ffb000000cff66ffb000006ffa06ffb00002efe206ffb0000bff8006ffb0005ffb0006ffb002dff30006ffb009ffa22228ffb22ffffffffffffffffffffffffffff99999999bffd99000000006ffb00000000006ffb00000000006ffb00","s":1},{"l":"5","a":1,"g":"09ffffffffffb00bffffffffffb00cffb9999999600dff40000000002fff20000000004ffe10000000005ffc29cdda50007ffddffffffa209fffeb9adfffb02578100019fff60000000001cffb00000000009ffd22210000009ffdeff9000001dffbaffe500019fff53dfffb99dfff9004cffffffff9100017beffd94000","s":1},{"l":"6","a":1,"g":"00016befeb6100003cfffffffc3002dfffdbdfffc10affd40006fff83fff5000009dda8ffc0000000000bff8027ab95000dff77efffffb30fffbffcbefffc1ffffc30007fff9fffe300000affddffb0000005fffbffb0000005fff7ffe2000009ffd2effb10005fff906fffea9dfffd1006efffffffb3000028cefdb6000","s":1},{"l":"7","a":1,"g":"ffffffffffffffffffffffffffff999999999afffe0000000005fff8000000001cffd1000000006fff6000000001dffc1000000008fff5000000001effb0000000009ffe2000000004fff8000000001bffd2000000006fff7000000001dffc1000000008fff4000000003effb000000000affe2000000004fff800000000","s":1},{"l":"8","a":1,"g":"00049dffda5000019ffffffffa2009fffc88cfffa03fff900008fff46fff300002eff65fff200002eff61dff800008ffd104dffa66affe500029ffffffb20003cffffffffc303dffc5225cffd3affd100001cffbeff80000007fffeff90000008fffbffe300003dffc4efffa77aefff404dffffffffd500016bdffdb7100","s":1},{"l":"9","a":1,"g":"0005bdffc9200002bfffffffe7001cfffd9aefff608fff60001affe2cffa000002dff8fff60000009ffbfff6000000affecffa000002efff8fff81002cffff1cfffebcffbfff02afffffe75ffe00048ba7307ffc0000000000bff9adda000004fff47fff70003dffb01cfffdbdfffd2002bfffffffc3000006befec71000","s":1},{"l":"10","a":1,"g":"008b8003bfd60009ffb01dffff607fffb08ffbdfd1ff9fb0df601df6f64fb3fd1008f9704fb6fa0005fc004fb8f70003fe004fb9f60001ff004fbaf50001ff004fbaf50001ff004fb9f60001ff004fb8f70002fe004fb6fa0005fc004fb3fd0008fa004fb0df501df6004fb08ffbdfe1004fb01dffff60003b8003bfd600","s":1},{"l":"J","a":1,"g":"0000000000cfff0000000000cfff0000000000cfff0000000000cfff0000000000cfff0000000000cfff0000000000cfff0000000000cfff0000000000cfff0000000000cfff0000000000cfff9997000000cffffffc000000cfffeffe200001effeafffa10019fffa3efffd99dfffe404dffffffffd500027beffeb8200","s":1},{"l":"Q","a":1,"g":"00029cffc92000005effffffe50004effdaadffe400cff800008ffc05ffb000000bff5aff40000004ffadfe10000001efdffc00000000cffffb00000000bffefc00000000cfecfe10000001efc9ff5005ba15ff94ffc101bfacff40affb403ffffa002dfffddfffd20002bfffffffc10000059bb96ef8000000000006ff4","s":1},{"l":"K","a":1,"g":"fff2000005fff7fff200002dff90fff20002bffb10fff2000bffd200fff2008ffe4000fff207fff60000ffe04eff800000ffd1dffa000000ffd8fffc100000ffffffff900000ffffb7ffe30000fffd20affc1000fff3002eff7000fff20006ffe300fff20000affb00fff200002eff60fff2000007ffe2fff2000001cffb","s":1},{"l":"A","a":1,"g":"00003ffff2000000006ffff500000000affff900000000dfcdfd00000004ff9aff40000008ff68ff7000000bff35ffb000002ffe12fff200005ffb00cff500009ff8008ff90000dff6227ffd0003ffffffffff3007ffffffffff700affdbbbbdffb01eff400004ffe15ffe100001eff69ffa000000affadff70000007ffe","s":1},{"l":"2","a":1,"g":"0016beffda500003cffffffffa202dffffdeffffb09fffb3015dfff6effe200006fffa9998000004fffa0000000006fff9000000002dffe300000001cfff700000003cfff800000004dfff800000005efff600000008fffe600000009fffe50000002afffe62222222bfffffffffffffcfffffffffffffcfffffffffffff","s":1},{"l":"3","a":1,"g":"0005adffda400002affffffff9101bffffdeffff806fffb2004dffe2affe200007fff62222000006fff5000000002cffd100001889dffd4000002ffffe920000002ffffffc40000014458effe50000000005fffb2222000000dfffeffd100003fffebfffb3004cfffb3effffffffffe204cffffffffc300016bdffda6100","s":1},{"l":"4","a":1,"g":"0000002efffb000000008ffffb00000004effffb0000001cfffffb0000008ffdaffb000002eff69ffb00000affb09ffb00005fff409ffb0001dff9009ffb0009ffc1009ffb003eff50009ffb00cffd4444affc44ffffffffffffffffffffffffffffbbbbbbbbdffebb000000009ffb00000000009ffb00000000009ffb00","s":1},{"l":"5","a":1,"g":"0bfffffffffff20dfffffffffff21dfffffffffff22fff82222222204fff60000000005fff50011000006fff47ceec82007fffcffffffd409ffffebcffffd2379b60002bfff90000000002effd0000000000cfff4443000000cffeeffe100004fffcafffb3014cfff72effffddffffb104cffffffffa200016bdffda5000","s":1},{"l":"6","a":1,"g":"00017cefeb5000002cfffffffa1001cfffffffffa009fff9324cfff62effa00003effa7fff4000002222affd127aba6100dffb5efffffb30effdefedffffc1ffffe6002bfff8dfff700002effccfff300000bffeafff300000bffd5fff700002effb1cffe5002bfff704efffedffffb0005efffffffa2000028cffea5000","s":1},{"l":"7","a":1,"g":"ffffffffffffffffffffffffffffffffffffffffff2222222229fffc000000002effe4000000009fff9000000003effe200000000afff8000000004fffe200000001cfff7000000006fffd100000001dfff5000000008fffa000000003effe300000000afff8000000004fffd200000000bfff7000000005fffd10000000","s":1},{"l":"8","a":1,"g":"0004adffda4000019ffffffff91009ffffccffff903fffd2002dfff34fff700007fff54fff600006fff40cffc1001cffc103dffc88cffd30002affffffa20003cffffffffc303dffe7447effd3afff500005fffadffd100000dffeeffe200002effebfff900009fffb3efffebbdfffe304cffffffffc400016bdffdb6100","s":1},{"l":"9","a":1,"g":"0005aefec8200002afffffffe5000bffffdefffe407fffb2006effc1bffe200007fff5effb000003fff9effb000003fffccffe200007fffd8fffb2006effff1cffffdefedffd03cfffffe5bffd0016abb720dffa2222000004fff7afff30000affe26fffc4239fff900afffffffffc1001afffffffc2000005befec61000","s":1},{"l":"10","a":1,"g":"019b9004cfd50009ffc02efffe408fffc0afffffc0ffcfc2ef907ff4f96fc5fe101df8a15fc8fb000afb005fcaf90007fd005fcbf80006fe005fccf80005fe005fccf80005fe005fcbf80006fe005fcaf90007fd005fc8fb000afb005fc5fe101df8005fc2ff907ff4005fc0afffffc0005fc03effff40004b9004cfd500","s":1},{"l":"J","a":1,"g":"0000000005ffff0000000005ffff0000000005ffff0000000005ffff0000000005ffff0000000005ffff0000000005ffff0000000005ffff0000000005ffff0000000005ffff0000000005ffff9999300005ffffffff500005ffffdfff800007fffe9fffe5115dfffa2effffeeffffe304dffffffffd500017bdffeb7100","s":1},{"l":"Q","a":1,"g":"00028cffc92000005effffffe50004efffeefffe400bffd5115dffc04ffe300003eff59ff90000009ffacff50000005ffcdff30000003ffefff30000002fffdff40000003ffecff60012105ffc8ffa008fd29ff94fff401cfceff40affe737ffffb002effffffffe30004dfffffffd1000017bddb8efa000000000007ff6","s":1},{"l":"K","a":1,"g":"fff400000afff7fff400006fffa0fff40004effc10fff4001dffe300fff400afff5000fff407fff80000fff44effa00000fff5cffd100000fffbfffe300000ffffffffb00000fffff9fff60000ffff70bffd2000fff9003fff9000fff4000afff400fff40002effc10fff400007fff80fff400001cffe3fff4000004fffb","s":1},{"l":"JOKER","y":"1000000000200000000020000110002000893100200045200120017600010013770000000000000100200000010000000001"},{"l":"J","y":"000002000000045850000000000000048a51002100469a300000019885001000036540000100000000068630000000100000"},{"l":"Q","y":"100011100010027450101002421210100016401000021540000117a11001010111000102134a400100042410000001110001"},{"l":"J","y":"00000000000007643000000530000000005aaa40021221264007956400010156440001000112700100024650010000000001"},{"l":"J","a":0.578,"g":"00008fb888884000038aaacfffca000000008fffff000000008fffca000000008fff80000000008fff8000000005cfff8000000008ffff8000000008ffff8000000008fffc5000000008fff80000000008fff8000000004bfff8000000008ffff800000003afffa30000004bfffb40005558cffca50000ffffffb4000000"},{"l":"8","a":0.83,"g":"00004affffa8300005bfffffff80028dfda87adfd805fff800008fff08ffa200005fff0aff8000005fff07ffc73003afd8038cffb88bff80000afffffffb3008ffffb8cffff84cffb84058cffbcffa3000007ffffff50000005ffffff80000007ffcbffc830038cff85cfffcaacffc8303bfffffffa40000488ab8883000"},{"l":"5","a":0.855,"g":"0afffffffffff808fffffffffff805fff8558aaa8305fff50000000005fff50000000005fff50000000005fff50000000005fffa8888300005ffffffffa40000488888afff80000000003bffc40000000005dffa0000000000affb0330000003cff84cb500003bffc4affdaaaacffc508cffffffffa400058afffb883000"},{"l":"6","a":0.83,"g":"0000008ffffb300000008fffc400000002affc5000000008ffc4000000028dfc5000000008fff4000000028dffc553000005fffffffb840008fffffffffb308fffb8888bfff8bffc400004cffbfff80000007ffffff50000005fffcffa3000007fff8fffb50004cfff38cffdaaacffd8004afffffffb50000388bfa88400"},{"l":"5","a":0.905,"g":"003bffffffffff003bffffffffff0008ffa557aaa80008fc400000000008fa000000000008fa00000000003cfa00000000005ffc88884000005fffffffb500000430048cff50000000000aff800000000007ffa00000000005ffa00330000008ff700ac400005cfc308dfcaaaadda5008cfffffff800000588cff8830000"},{"l":"3","a":0.893,"g":"8fffffffffffff8ffffffffffffb8caaaaa85cffa3430000004cfb3000000003cfd5000000003aff80000000007ffc2000000004cffc500000003bffffc830000038888cffa00000000008ffa00000000002cfd50000000000aff80582000003dfd54cf8000008ffa0cffdaaaaadda508cfffffffc5000058afffa850000"},{"l":"J","a":0.437,"g":"ffffffffffffff8888888fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000fffffff0000000ffffb880000488ffff8008888bff8888400fffffff0000000"},{"l":"J","a":0.462,"g":"00ffffffffff0088ffffffffff0088888888ffff8800000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000000ffffff00000088ffff88008888ffff880000ffffffff0000"},{"l":"K","a":0.793,"g":"8ffa000008ff808ffa00005cd8308ffa0004bfa0005cfa0008fc500008fa005cc5000008fa04bf80000008fc5af830000008fffff000000008fffff000000008fc8cf830000008fa08ff80000008fa03afc8200008fa004fff80003afa000affa0008ffa00038cd8308ffa000008ff80affa000003cfc8fffa0000005888"},{"l":"Q","a":0.886,"g":"00005bfffa8300003acaaaadfa30008f800005bf8005da2000005dc55cc300000008fc8fa000000005ffcf8000000005ffff5000000005ffff7000000005ffafa000000007fc4bc40000000af808fa2000003cc504cf800005bc40005cdaaaadc50000037aaacfc300000000008ff800000000003afc300000000003bfb4"},{"l":"J","a":0.589,"g":"0004bfffb888880005aaaacfffff000000008fffb8000000008fff80000000008fff80000000008fff80000000008ffc5000000004bff80000000008fff80000000008fff80000000008fff80000000008fff80000000008fff8000000005cfff800000003afffa30000004bffff80000358cfffc830008bfffffb400000"},{"l":"J","y":"00000000000017461001002510000000006a8b41000130142004633500000499731000000000530000015570000000000000"},{"l":"J","y":"0000020000000649200100000000010378300021004689200100028885000100026540000000000000049540000000200000"},{"l":"K","y":"11111400011000401001100003133110123039311025334400103213010012b5212101111111000100012300011000310001"},{"l":"Q","y":"200111111110037561102003410110200016502021020441101006a300000202210000012137700101053530011111111001"},{"l":"J","y":"200121111120098110002000102100200158bc911111102010145453221018aa430001000001100100022ab0011111111001"},{"l":"JOKER","y":"02000000000200000100100000000020006a5100200146300110018600011004660001000000000100100000010000000010"},{"l":"JOKER","y":"01000000002000000000200011100020006a4100200045200120118600010004660001000000000100200000010000000001"},{"l":"JOKER","y":"0000000000000000000000000000000004661000000134000010006510002000662000100000000010010000001000000000"},{"l":"Q","y":"0000121000000033000000000010000000026000000110000010000120001005300000100000000001004410000100220000"},{"l":"K","y":"0000000000000200000000000001100000201210000002100000012000000021110000001000100000000030000000000000"},{"l":"2","a":0.971,"g":"000048cfffc8300003bfffffff80002affcaaadfd5005ffc3000aff8005ff800008ff8003cf500008fd50003830004cf80000000005cfd3000000000aff80000000005cfc3000000005dfc5000000003cfc4000000003afd5000000005bfc5000000003cff8000000002affd755557aa08ffffffffffff8cffffffffffff"},{"l":"9","a":0.88,"g":"0048bffffb840003bffffffffb303affcaaaacffa38ffc400004cffbbffa000000affffff80000008ffffff80000008fffcffc520003cffc8ffffa888bffc44affffffffffa0028aaaaffffc500000000ffff8000000003fffa300000003bffb3000000008ffc4000000028dff7000000008fffb300000004cfff8000000"},{"l":"9","a":0.871,"g":"0048bfffffa40003bffffffffb303afffcaaacffc88ffc830004afffbffa0000005ffffffa0000005ffffffc4000005fff8dffa30003afff0afffc888bfffb05bffffffffff80038aaacffffa300000008ffff500000000affd8200000004fff8000000003bfff5000000007fffa200000004cffc400000005bfffa00000"},{"l":"3","a":0.894,"g":"00000003559aa356aacfffffff90fffffffb8cfd40de7540007ff50051000001cfb00000000009ff50000000003ef900000000009ff91000000003effffc4000003aa98cffe30000000001bffa00000000005fff00000000004ffc00000000008ffa0056000001cfe501cf95558cfd400affffffffa200037abfea710000"},{"l":"K","a":0.792,"g":"00aff50000450000aff500008daa00aff50025afa5008ff5005ffc40007ff505cff70000aff78cfc820000affdffa3000000afffff50000000afcdff50000005df87ff80000008ff85ffa0000008ff82afd5000008ff803afc50003afa3005dfc3008ff800008ff800cff800003cfa008aa5000008fda800000000048cff"},{"l":"JOKER","y":"0000000000000000000010000100001000aa2100100055200110108710011001871001000000000000020000000000000000"},{"l":"JOKER","y":"0000000000000000100010000000001000aa2100100055200100117700000002670000000000000000100000000001000001"},{"l":"K","y":"000011111100040003200005014d9010211162000015466001001732310101542021012bd101400100000140010000000001"},{"l":"K","y":"0000000010000310000000001002100011102520000213330010332211001143021000011101000001000121000100000000"},{"l":"8","a":0.823,"g":"00004affffc8300005bfffffff80028dfda87adfd805fff800008fff08ffb300005fff0aff8000005fff08ffb300008ffb028dfc857adfa3004cffffffff8003bfffffffffc43affc8558adffabffc4000008ffffff70000005ffffff80000005ffffffa0000008fffaffda7557adfd84affffffffff8003bfffffffa830"},{"l":"8","a":0.83,"g":"0005bffffb5000038cffffffc83008ffca88acff804cfc400004cfc48ffa000000aff88ffa000000aff83cfd830038dfa305bffc88cffb30008ffffffffb300affffb8cfffc44cffb84058cffbcffa3000007ffffff80000005fffaffc3000007fff8fffb50004cffb3afffdaaacffd5038cfffffffb50000588bb888400"},{"l":"A","a":0.969,"g":"0000085000000000000ba000000000003ef200000000004ff800000000008fff4000000003cb8fa000000005f80fe400000008f507fa0000000bf403ef4000001ca035bf9000005fffffffc10000affba85af80001cb000004fe3004f90000009fa008f80000006fe52be40000001cfd7ff40000000100c9510000000000"},{"l":"7","a":0.909,"g":"ccaaaaaaaaaaaaeffffffffffffafebbbbbbbeffc1530000001aff80000000005ffc30000000008ff80000000006ffa0000000001aff70000000005ffd20000000009ff80000000004efc3000000003cff80000000006ffb00000000019ff80000000006ffd3000000001cffb0000000019fff9000000004dfffa0000000"},{"l":"A","a":0.915,"g":"00000001b0000000000005f300000000000cf500000000005ff90000000001bffc0000000005fccf100000000cf5af600000006fc18fa0000001cf604ff0000006ff844ff400000efffffff800006fc89bcffb0001cf600015ff1009ff000000ff303ff9000000bfa08ff50000009fe004510000005ff4000000000039ba"},{"l":"JOKER","y":"0000000000100000000010000000001001771000100034000010005400001000560000100000000010010000001000000000"},{"l":"J","y":"0000000000006523000000430000000000587611000131141003522500000257722000000000241000002436000000000000"},{"l":"K","y":"0000000000000100000000000001100000101210000002100000012000000021110000001001100000000030000000000000"}];
+
+// ===================== STATO =====================
+const $ = id => document.getElementById(id);
+const DEMO = { board: [1,1,1,1,3,1,1,1,0,0,0,0,0], me: ["10","9","10","Q"], opp: ["8","7","J","5"], myScore: 11, oppScore: 16 };
+const G = { board: DEMO.board.slice(), me: DEMO.me.slice(), opp: DEMO.opp.slice(), myTurn: true, scan: null };
+const cal = { scale: 1, ox: 0, oy: 0, white: 175 };
+let userTpl = [];
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+Object.assign(cal, store.get("portau.cal", {}));
+userTpl = store.get("portau.tpl", []);
+const allTpl = () => BUILTIN_TPL.concat(userTpl);
+const live = { stream: null, timer: null, busy: false, lastFp: "", appliedFp: "", lastSrc: null, prevTurn: null };
+const work = document.createElement("canvas");
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = "none", 2600); }
+function setMsg(kind, html) { const m = $("msg"); m.className = kind; m.innerHTML = html; }
+const label = c => c === "JOKER" ? "Jolly" : c;
+const idx = c => c === "JOKER" ? "JOKER" : RANKS.indexOf(c);
+const cardName = c => c === "JOKER" ? "Jolly" : RANKS[c];
+
+// ===================== SCANSIONE =====================
+function scan(src, isLive) {
+  const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height;
+  if (!sw || !sh) return;
+  const t0 = performance.now();
+  const H = Math.max(1080, Math.min(1440, sh)), W = Math.round(sw * H / sh);
+  work.width = W; work.height = H;
+  const ctx = work.getContext("2d", { willReadFrequently: true });
+  ctx.imageSmoothingQuality = "high"; ctx.drawImage(src, 0, 0, W, H);
+  const img = ctx.getImageData(0, 0, W, H);
+  const r = analyzeFrame(img, cal, allTpl());
+  live.lastSrc = src;
+  drawMonitor(r, W, H);
+  $("lat").textContent = Math.round(performance.now() - t0) + " ms";
+  const seen = r.opp.length + r.ply.length;
+  if (!seen) { if (!isLive) setMsg("warn", "Non trovo le carte in mano: controlla che lo screenshot mostri il tavolo di Portau, oppure apri <b>Calibrazione riquadri</b>."); return; }
+  const fp = JSON.stringify([r.board.map(b => b.state[0]), r.opp.map(c => c.rank), r.ply.map(c => c.rank), r.turn.isPlayerTurn]);
+  if (isLive) { const stable = fp === live.lastFp; live.lastFp = fp; if (!stable || fp === live.appliedFp) return; }
+  live.appliedFp = fp;
+  applyScan(r);
+}
+function thumb(c) {
+  const b = c.box, cv = document.createElement("canvas"), w = Math.max(1, Math.round(b.x1 - b.x0)), h = Math.max(1, Math.round(b.y1 - b.y0));
+  cv.width = w; cv.height = h; cv.getContext("2d").drawImage(work, Math.round(b.x0), Math.round(b.y0), w, h, 0, 0, w, h); return cv;
+}
+function applyScan(r) {
+  const turn = $("sTurn").value === "auto" ? r.turn.isPlayerTurn : $("sTurn").value === "me";
+  const hadJoker = G.me.includes("JOKER");
+  G.board = r.board.map((b, i) => {
+    if (b.state === "EMPTY") return 0; if (b.state === "CARD") return 1;
+    if (G.board[i] >= 2) return G.board[i];
+    return live.prevTurn === true && hadJoker ? 2 : 3; // Jolly nuovo: mio solo se era il mio turno e ne avevo uno in mano
+  });
+  const conv = c => ({ rank: c.rank || "?", tier: c.tier, score: c.score, glyph: c.glyph, yg: c.yg, art: c.art, cv: thumb(c) });
+  G.scan = { opp: r.opp.map(conv), me: r.ply.map(conv) };
+  G.opp = G.scan.opp.map(c => c.rank); G.me = G.scan.me.map(c => c.rank);
+  const was = G.myTurn; G.myTurn = turn; live.prevTurn = turn;
+  if (turn && !was && $("cBeep").checked) beep();
+  const unk = G.opp.concat(G.me).filter(c => c === "?").length;
+  setMsg(unk ? "warn" : "ok", unk ? `Letto il tavolo, ma <b>${unk} ${unk > 1 ? "carte non sono" : "carta non è"} riconosciuta</b>: clicca la carta col “?” e dimmi qual è, la imparo.` : "Tavolo letto correttamente. Se una carta è sbagliata, cliccala per correggerla.");
+  renderAll();
+}
+function drawMonitor(r, W, H) {
+  const mon = $("mon"), k = 960 / W; mon.width = 960; mon.height = Math.round(H * k);
+  const c = mon.getContext("2d"); c.drawImage(work, 0, 0, mon.width, mon.height);
+  mon.style.display = "block"; $("ph").style.display = "none";
+  if (!$("cHud").checked) return;
+  c.lineWidth = 2; c.font = "bold 13px ui-monospace,monospace"; c.textBaseline = "bottom";
+  r.board.forEach((b, i) => {
+    c.strokeStyle = b.state === "EMPTY" ? "rgba(34,224,255,.8)" : b.state === "JOKER" ? "#e2b84a" : "#3ddc97";
+    c.strokeRect(b.box.x0 * k, b.box.y0 * k, (b.box.x1 - b.box.x0) * k, (b.box.y1 - b.box.y0) * k);
+  });
+  const hand = (arr, col) => arr.forEach(h => {
+    const b = h.box; c.strokeStyle = col; c.strokeRect(b.x0 * k, b.y0 * k, (b.x1 - b.x0) * k, (b.y1 - b.y0) * k);
+    const t = h.rank ? label(h.rank) : "?"; const tw = c.measureText(t).width + 8;
+    c.fillStyle = h.rank ? col : "#e2b84a"; c.fillRect(b.x0 * k, b.y0 * k - 17, tw, 17); c.fillStyle = "#04121a"; c.fillText(t, b.x0 * k + 4, b.y0 * k - 1);
+  });
+  hand(r.opp, "#ff6f8a"); hand(r.ply, "#22e0ff");
+}
+function rescan() { if (live.lastSrc) { live.appliedFp = ""; scan(live.lastSrc, false); } else setMsg("warn", "Niente da scansionare: avvia la condivisione o incolla uno screenshot."); }
+
+async function startShare() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { setMsg("err", "Questo browser non permette la condivisione schermo da questa pagina. Apri il file in Chrome, Edge o Firefox su PC; in alternativa incolla gli screenshot con Ctrl+V."); return; }
+  try {
+    live.stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { ideal: 5, max: 10 } }, audio: false });
+  } catch (e) { setMsg("warn", e && e.name === "NotAllowedError" ? "Condivisione annullata." : "Impossibile avviare la condivisione: " + (e && e.message || e)); return; }
+  const v = $("vid"); v.srcObject = live.stream; try { await v.play(); } catch (e) {}
+  live.stream.getVideoTracks()[0].addEventListener("ended", stopShare);
+  $("bShare").style.display = "none"; $("bStop").style.display = ""; $("livePill").textContent = "● LIVE"; $("livePill").className = "pill on";
+  live.lastFp = live.appliedFp = "";
+  setMsg("ok", "Condivisione attiva: apri il tavolo di Portau in Warframe, lo leggo da solo.");
+  live.timer = setInterval(() => { if ($("cAuto").checked && !live.busy && v.videoWidth) { live.busy = true; try { scan(v, true); } finally { live.busy = false; } } }, 450);
+}
+function stopShare() {
+  clearInterval(live.timer); live.timer = null;
+  if (live.stream) live.stream.getTracks().forEach(t => t.stop()); live.stream = null;
+  $("bShare").style.display = ""; $("bStop").style.display = "none"; $("livePill").textContent = "IN ATTESA"; $("livePill").className = "pill";
+  if (live.lastSrc === $("vid")) live.lastSrc = null;
+}
+function loadImageBlob(blob) {
+  const im = new Image(), url = URL.createObjectURL(blob);
+  im.onload = () => { live.appliedFp = ""; scan(im, false); };
+  im.onerror = () => setMsg("err", "Non riesco a leggere questa immagine.");
+  im.src = url;
+}
+let actx = null;
+function beep() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); [660, 990].forEach((f, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(0.0001, actx.currentTime + i * 0.12); g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime + i * 0.12 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + i * 0.12 + 0.25); o.connect(g).connect(actx.destination); o.start(actx.currentTime + i * 0.12); o.stop(actx.currentTime + i * 0.12 + 0.3); }); } catch (e) {} }
+
+// ===================== ANALISI =====================
+function analyze() {
+  const me = G.me.filter(c => c !== "?").map(idx), opp = G.opp.filter(c => c !== "?").map(idx);
+  const opt = { depth: +$("sDepth").value, stealEnds: $("cSteal").checked };
+  const mine = rankMoves(G.board, me, opp, 0, opt), theirs = rankMoves(G.board, me, opp, 1, opt);
+  // rischio: slot da 4/7 che lascio aperti e che non posso coprire io (pescate ignote)
+  for (const m of mine) {
+    const b = G.board.slice(); b[m.slot] = m.t === "joker" ? 2 : 1;
+    const left = me.slice(); left.splice(left.indexOf(m.card), 1);
+    let risk = 0; for (let i = 0; i < 13; i++) if (!b[i] && !left.includes(i)) risk += (scoreAt(b, i) - 2);
+    m.risk = risk;
+  }
+  mine.sort((a, b) => b.value - a.value || a.risk - b.risk || b.pts - a.pts);
+  return { mine, theirs, me, opp, opt };
+}
+function tradeInfo(A) {
+  const cnt = new Array(13).fill(4); let jok = 4;
+  G.board.forEach((s, i) => { if (s === 1) cnt[i]--; if (s >= 2) jok--; });
+  for (const c of A.me.concat(A.opp)) { if (c === "JOKER") jok--; else cnt[c]--; }
+  jok = Math.max(0, jok); const tot = cnt.reduce((a, b) => a + Math.max(0, b), 0) + jok;
+  const empties = G.board.map((s, i) => s ? -1 : i).filter(i => i >= 0);
+  const jv = empties.length ? Math.max(...empties.map(i => scoreAt(G.board, i))) : 0;
+  const bestNow = A.mine.length ? Math.max(...A.mine.map(m => m.pts)) : 0;
+  let ev = 0, p7 = 0, pPlay = 0;
+  const add = (n, v) => { if (n <= 0 || !tot) return; const p = n / tot; ev += p * Math.max(v, bestNow); if (v >= 7) p7 += p; if (v > 0) pPlay += p; };
+  for (let i = 0; i < 13; i++) add(cnt[i], G.board[i] === 0 ? scoreAt(G.board, i) : G.board[i] === 3 ? jv : 0);
+  add(jok, jv);
+  return { gain: ev - bestNow - 1, p7, pPlay, bestNow, tot };
+}
+const why = p => p === 7 ? "fra due carte alla stessa distanza" : p === 4 ? "fra due carte, a distanze diverse" : "da un lato non c'è nessuna carta";
+function moveText(m) {
+  if (m.t === "steal") return `Ruba il Jolly nello slot <em>${RANKS[m.slot]}</em> con il tuo ${RANKS[m.card]}`;
+  if (m.t === "joker") return `Jolly nello slot <em>${RANKS[m.slot]}</em>`;
+  return `Gioca <em>${RANKS[m.card]}</em>`;
+}
+const sgn = v => (v > 0 ? "+" : "") + (Math.round(v * 10) / 10);
+
+function renderAll() {
+  const A = analyze(), best = A.mine[0];
+  const unk = G.me.concat(G.opp).includes("?");
+  // --- tavolo
+  const thr = new Set(A.theirs.filter(m => m.pts === 7).map(m => m.slot));
+  $("board").innerHTML = "";
+  G.board.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "slot " + (s === 1 ? "c" : s === 2 ? "jm" : s === 3 ? "jo" : "") + (best && best.slot === i ? " best" : "") + (!s && thr.has(i) ? " thr" : "");
+    b.setAttribute("aria-label", `Slot ${RANKS[i]}: ${["vuoto", "carta", "Jolly mio", "Jolly avversario"][s]}`);
+    const pts = !s ? scoreAt(G.board, i) : 0;
+    b.innerHTML = `<span class="dia">${s >= 2 ? "★" : RANKS[i]}</span>` + (best && best.slot === i ? `<span class="tag g">${best.t === "steal" ? "ruba" : "+" + best.pts}</span>` : (!s && thr.has(i) ? `<span class="tag r">7</span>` : "")) + `<i>${s ? "" : pts}</i>`;
+    b.onclick = () => { G.board[i] = [1, 3, 0, 2][s]; renderAll(); };
+    $("board").appendChild(b);
+  });
+  // --- mani
+  const hand = (el, arr, who) => {
+    el.innerHTML = "";
+    arr.forEach((c, k) => {
+      const b = document.createElement("button"), playable = c !== "?" && (c === "JOKER" || !G.board[RANKS.indexOf(c)] || G.board[RANKS.indexOf(c)] === (who === "me" ? 3 : 2));
+      b.className = "pc" + (c === "JOKER" ? " jk" : c === "?" ? " unk" : "") + (playable || c === "?" ? "" : " dead") + (who === "me" && best && cardName(best.card) === label(c) ? " hot" : "");
+      b.innerHTML = (c === "JOKER" ? "JOLLY" : c) + (c === "?" ? "<small>CLICCA</small>" : playable ? "" : "<small>BLOCCATA</small>");
+      b.setAttribute("aria-label", "Carta " + label(c) + ", clicca per cambiarla");
+      b.onclick = e => openPicker(e.currentTarget, who, k); el.appendChild(b);
+    });
+    if (arr.length < 4) { const b = document.createElement("button"); b.className = "pc add"; b.textContent = "+"; b.setAttribute("aria-label", "Aggiungi carta"); b.onclick = e => openPicker(e.currentTarget, who, arr.length); el.appendChild(b); }
+  };
+  hand($("hOpp"), G.opp, "opp"); hand($("hMe"), G.me, "me");
+  // --- pillole
+  const tp = $("turnPill"); tp.textContent = G.myTurn ? "TOCCA A TE" : "TURNO AVVERSARIO"; tp.className = "pill " + (G.myTurn ? "me" : "opp");
+  const diff = (+$("iMe").value || 0) - (+$("iOpp").value || 0);
+  // --- eroe
+  const T = tradeInfo(A), trades = +$("sTr").value, full = G.board.every(x => x);
+  let h = `<div class="row"><h3>${G.myTurn ? "Mossa consigliata" : "La tua mossa migliore (ora tocca all'avversario)"}</h3><span class="chip">Distacco attuale <b class="${diff >= 0 ? "pos" : "neg"}">${sgn(diff)}</b></span></div>`;
+  if (full) h += `<div class="big">Partita finita</div><p class="mut">Tutti i 13 slot sono pieni.</p>`;
+  else if (!best) {
+    const tradeOk = trades > 0 && T.gain > 0.25;
+    h += `<div class="big">${tradeOk ? "Scambia <em>una carta</em>" : "<em>Trade all</em> &amp; end turn"}</div>
+      <p class="mut">Non hai carte giocabili. ${tradeOk ? `Uno scambio (−1) ti dà il ${Math.round(T.pPlay * 100)}% di pescare una carta giocabile, con il ${Math.round(T.p7 * 100)}% di un 7.` : "Cambiare tutta la mano è gratis ma salti il turno."}</p>`;
+  } else {
+    const f = best.follow, byOpp = best.followBy === 1;
+    h += `<div class="big">${moveText(best)} <span class="mut" style="font-size:16px">${best.t === "steal" ? "(0 punti, il Jolly passa a te)" : `→ <b class="pos">+${best.pts}</b>`}</span></div>
+      <div class="mut">${best.t === "steal" ? "Togli il Jolly all'avversario e te lo giochi tu. Vale solo se quel Jolly l'ha messo lui: se è tuo, clicca il rombo finché diventa “Jolly mio”." : "Vale " + best.pts + " perché " + why(best.pts) + "."}</div>
+      <div class="chips">
+        <span class="chip ${best.value >= 0 ? "g" : "r"}">Bilancio previsto in ${best.depth} mosse <b>${sgn(best.value)}</b></span>
+        ${f ? `<span class="chip ${byOpp ? "r" : "g"}">${byOpp ? "Risposta migliore avversario" : "Poi tu"}: <b>${f.t === "steal" ? "ruba Jolly in " + RANKS[f.slot] : (f.t === "joker" ? "Jolly in " + RANKS[f.slot] : RANKS[f.card]) + " (+" + f.pts + ")"}</b></span>` : `<span class="chip g">L'avversario <b>non ha risposte</b> con le carte che vedo</span>`}
+        ${best.risk ? `<span class="chip">Rischio pescate <b>${best.risk}</b></span>` : ""}
+      </div>`;
+    const tied = A.mine.filter(m => m.value === best.value).length;
+    if (tied > 1) h += `<p class="small mut" style="margin:8px 0 0">${tied} mosse hanno lo stesso bilancio: scelgo quella che lascia meno slot da 4 o 7 punti a carte che non hai in mano.</p>`;
+  }
+  const jk = G.board.map((x, i) => x >= 2 ? RANKS[i] + (x === 2 ? " (tuo)" : " (avversario)") : null).filter(Boolean);
+  if (jk.length) h += `<p class="small mut" style="margin:8px 0 0">Jolly sul tavolo: <b style="color:var(--txt)">${jk.join(", ")}</b>. Dallo schermo non si vede chi li ha messi: se uno è sbagliato clicca il suo rombo, perché cambia chi può rubarlo.</p>`;
+  if (unk) h += `<p class="small" style="color:var(--gold);margin:8px 0 0">⚠ Ci sono carte non riconosciute (“?”): l'analisi le ignora finché non le indichi.</p>`;
+  $("hero").innerHTML = h;
+  // --- classifica
+  $("depthLbl").textContent = A.mine.length ? "fino a " + A.mine[0].depth + " mosse avanti" : "";
+  $("moves").innerHTML = A.mine.length ? A.mine.map((m, i) => `<div class="mv${i ? "" : " top"}"><span class="n">${i + 1}</span><span>${moveText(m).replace(/<\/?em>/g, "")} <span class="mut">· ${m.t === "steal" ? "0 punti" : "+" + m.pts + " subito"}${m.follow ? " · poi " + (m.followBy ? "avv. " : "tu ") + (m.follow.t === "steal" ? "ruba " + RANKS[m.follow.slot] : cardName(m.follow.card) + (m.follow.t === "joker" ? "→" + RANKS[m.follow.slot] : "") + " +" + m.follow.pts) : ""}</span></span><span class="v ${m.value >= 0 ? "pos" : "neg"}">${sgn(m.value)}</span></div>`).join("") : `<p class="mut">Nessuna mossa disponibile.</p>`;
+  // --- minacce
+  $("threat").innerHTML = `<h2 style="color:var(--red)">Cosa può fare l'avversario</h2>` + (A.theirs.length ? A.theirs.slice().sort((a, b) => b.pts - a.pts).slice(0, 5).map(m => `<div class="mv"><span class="n">•</span><span>${m.t === "steal" ? "Ruba il tuo Jolly in " + RANKS[m.slot] : (m.t === "joker" ? "Jolly in " + RANKS[m.slot] : "Gioca " + RANKS[m.card])}</span><span class="v ${m.pts >= 7 ? "neg" : ""}">${m.t === "steal" ? "furto" : "+" + m.pts}</span></div>`).join("") : `<p class="mut" style="margin:8px 0 0">Con le carte che vedo non ha mosse: dovrà cambiare mano.</p>`);
+  // --- scambio
+  let tr = `<h3>Scambio carta (−1 punto)</h3>`;
+  if (!trades) tr += `<p class="mut" style="margin:8px 0 0">Scambi esauriti.</p>`;
+  else {
+    const good = T.gain > 0.25;
+    tr += `<p style="margin:8px 0 6px"><b class="${good ? "pos" : ""}">${good ? "Conviene scambiare" : "Meglio non scambiare"}</b> <span class="mut">(guadagno medio ${sgn(T.gain)})</span></p>
+      <div class="chips"><span class="chip">Pescare un 7: <b>${Math.round(T.p7 * 100)}%</b></span><span class="chip">Carta giocabile: <b>${Math.round(T.pPlay * 100)}%</b></span></div>
+      <p class="small mut" style="margin:8px 0 0">Stima su ${T.tot} carte non viste, ipotizzando 4 carte per valore e 4 Jolly.</p>`;
+  }
+  $("trade").innerHTML = tr;
+  // --- debug strip
+  const dbg = (el, arr) => { el.innerHTML = ""; (arr || []).forEach(c => { const d = document.createElement("div"); d.className = "d" + (c.rank === "?" ? " unk" : ""); d.appendChild(c.cv); const s = document.createElement("span"); s.innerHTML = `<b>${label(c.rank)}</b> <span class="mut">${c.rank === "?" ? "da insegnare" : Math.round(c.score * 100) + "% · " + (c.tier || "")}</span>`; d.appendChild(s); el.appendChild(d); }); if (!arr || !arr.length) el.innerHTML = `<span class="small mut" style="grid-column:1/-1">Nessuna scansione ancora.</span>`; };
+  dbg($("dbgOpp"), G.scan && G.scan.opp); dbg($("dbgMe"), G.scan && G.scan.me);
+  $("nTpl").textContent = userTpl.length;
+}
+
+// ===================== SELETTORE CARTA + APPRENDIMENTO =====================
+let pk = null;
+function openPicker(anchor, who, k) {
+  pk = { who, k }; const p = $("picker"), r = anchor.getBoundingClientRect();
+  $("pkTitle").textContent = (who === "me" ? "La mia carta " : "Carta avversario ") + (k + 1);
+  $("pkGrid").innerHTML = "";
+  RANKS.concat(["JOKER", "DEL"]).forEach(c => { const b = document.createElement("button"); b.textContent = c === "JOKER" ? "Jolly" : c === "DEL" ? "Togli" : c; if (c === "JOKER" || c === "DEL") b.style.gridColumn = "span 2"; b.onclick = () => pick(c); $("pkGrid").appendChild(b); });
+  p.style.display = "block";
+  p.style.left = Math.max(8, Math.min(window.innerWidth - 240, r.left - 90)) + "px";
+  p.style.top = Math.max(8, Math.min(window.innerHeight - 210, r.bottom + 6)) + "px";
+}
+function pick(c) {
+  const arr = G[pk.who === "me" ? "me" : "opp"], sc = G.scan && G.scan[pk.who === "me" ? "me" : "opp"];
+  if (c === "DEL") { arr.splice(pk.k, 1); if (sc) sc.splice(pk.k, 1); }
+  else {
+    const info = sc && sc[pk.k];
+    const isArtLabel = ["J", "Q", "K", "JOKER"].includes(c);
+    if (info && info.rank !== c && info.art === isArtLabel && (info.glyph || info.yg)) {
+      if (info.art && info.yg) userTpl.push({ l: c, y: gridToStr(info.yg), u: 1 });
+      if (info.glyph && c !== "JOKER") userTpl.push({ l: c, a: +info.glyph.aspect.toFixed(3), g: gridToStr(info.glyph.grid), u: 1 });
+      while (userTpl.length > 300) userTpl.shift();
+      store.set("portau.tpl", userTpl.map(t => t.y ? { l: t.l, y: t.y, u: 1 } : { l: t.l, a: t.a, g: t.g, u: 1 }));
+      info.rank = c; info.tier = "insegnata"; info.score = 1; toast("Imparato: d'ora in poi riconosco questa carta come " + label(c));
+    } else if (info) { info.rank = c; }
+    arr[pk.k] = c;
+  }
+  live.appliedFp = ""; $("picker").style.display = "none"; renderAll();
+}
+
+// ===================== EVENTI =====================
+$("bShare").onclick = startShare; $("bStop").onclick = stopShare; $("bScan").onclick = rescan;
+$("bFile").onclick = () => $("fFile").click();
+$("fFile").onchange = e => { if (e.target.files[0]) loadImageBlob(e.target.files[0]); e.target.value = ""; };
+document.addEventListener("paste", e => { for (const it of (e.clipboardData || {}).items || []) if (it.type.startsWith("image/")) { loadImageBlob(it.getAsFile()); e.preventDefault(); return; } });
+const mw = $("monWrap");
+mw.addEventListener("dragover", e => e.preventDefault());
+mw.addEventListener("drop", e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && f.type.startsWith("image/")) loadImageBlob(f); });
+document.addEventListener("keydown", e => { if (e.code === "Space" && !/INPUT|SELECT|BUTTON|TEXTAREA|SUMMARY/.test(e.target.tagName)) { e.preventDefault(); rescan(); } if (e.key === "Escape") { $("picker").style.display = "none"; $("modal").style.display = "none"; } });
+$("pkX").onclick = () => $("picker").style.display = "none";
+$("bRules").onclick = () => $("modal").style.display = "flex"; $("mX").onclick = () => $("modal").style.display = "none";
+$("modal").onclick = e => { if (e.target === $("modal")) $("modal").style.display = "none"; };
+function syncCal() {
+  $("rOx").value = cal.ox * 100; $("rOy").value = cal.oy * 100; $("rSc").value = cal.scale * 100; $("rWt").value = cal.white;
+  $("vOx").textContent = (cal.ox * 100).toFixed(1) + "%"; $("vOy").textContent = (cal.oy * 100).toFixed(1) + "%"; $("vSc").textContent = (cal.scale * 100).toFixed(1) + "%"; $("vWt").textContent = cal.white;
+}
+function calChanged() { cal.ox = $("rOx").value / 100; cal.oy = $("rOy").value / 100; cal.scale = $("rSc").value / 100; cal.white = +$("rWt").value; store.set("portau.cal", cal); syncCal(); if (live.lastSrc) { live.appliedFp = ""; scan(live.lastSrc, false); } }
+["rOx", "rOy", "rSc", "rWt"].forEach(id => $(id).addEventListener("input", calChanged));
+$("bCalReset").onclick = () => { Object.assign(cal, { scale: 1, ox: 0, oy: 0, white: 175 }); store.set("portau.cal", cal); syncCal(); if (live.lastSrc) { live.appliedFp = ""; scan(live.lastSrc, false); } };
+$("bForget").onclick = () => { userTpl = []; store.set("portau.tpl", []); renderAll(); toast("Carte insegnate dimenticate"); };
+$("cHud").onchange = () => { if (live.lastSrc) scan(live.lastSrc, false); };
+["iMe", "iOpp", "sTr", "sDepth", "cSteal"].forEach(id => $(id).addEventListener("input", renderAll));
+$("sTurn").onchange = () => { const v = $("sTurn").value; if (v !== "auto") G.myTurn = v === "me"; renderAll(); };
+$("bDemo").onclick = () => { G.board = DEMO.board.slice(); G.me = DEMO.me.slice(); G.opp = DEMO.opp.slice(); G.scan = null; G.myTurn = true; $("iMe").value = DEMO.myScore; $("iOpp").value = DEMO.oppScore; renderAll(); };
+syncCal(); renderAll();
+</script>
+</body>
+</html>
