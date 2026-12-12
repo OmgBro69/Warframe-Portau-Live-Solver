@@ -9,7 +9,7 @@ It is a single HTML page: it reads the table from a shared screen (or a pasted s
 
 ## What it does
 
-- Reads the 13 board slots, both hands and whose turn it is, directly from the game image.
+- Reads the 13 board slots, both hands, both scores and whose turn it is, directly from the game image.
 - Recommends a move, looking several moves ahead with the cards both players are showing.
 - Lists every legal move with its immediate points and expected balance.
 - Shows what the opponent can do next, and whether a 1-point card trade is worth it.
@@ -35,18 +35,18 @@ Recommended game settings: borderless windowed mode, 16:9.
 | 4 | The card is between two occupied slots, with unequal gaps on each side |
 | 7 | The card is between two occupied slots, with equal gaps on each side |
 
-A Joker can go in any empty slot. The opponent can steal it by playing the real card for that slot (no points). A single-card trade costs 1 point, up to 4 times per game.
+The deck has 56 cards: 4 suits of 13 plus 4 Jokers. A Joker can go in any empty slot and scores as the correct card would. A player holding the real card for a Joker's slot can swap it for the Joker as their turn (no points; the Joker goes to their hand). A single-card trade costs 1 point, up to 4 times per game, and needs at least 1 point.
 
-Rules are taken from a community guide, not from an official source.
+Rules follow the [official Portau rules](https://www.warframe.com/en/portau-rules) and the [Warframe wiki](https://wiki.warframe.com/w/Portau).
 
 ## Known limitations
 
 - **Layout:** tuned on 16:9 screenshots at 1920×1080. Other aspect ratios may need the *Box calibration* sliders.
-- **Points:** scores are not read from the screen. Type them in if you want to see the gap; the recommended move does not depend on them.
-- **Joker ownership:** the screen does not show who placed a Joker, and this decides who can steal it. Click a Joker's diamond to switch owner.
-- **Stealing a Joker:** whether it uses up the turn is unclear, so it is an option. The solver also assumes you can only steal the opponent's Joker.
+- **Points:** read from the screen (tested on a handful of 1080p screenshots). If a score is misread, untick *Read points from the screen* and type it in; the recommended move does not depend on it.
+- **Joker swaps:** by default any player holding the right card can swap a Joker, and the swap uses the turn, as the wiki describes. Two options cover other variants (swap does not end the turn; only the opponent's Joker can be swapped). With the second one on, the screen cannot show who placed a Joker, so you set it by clicking its diamond.
+- **Stolen Joker:** the solver assumes a swapped Joker goes to the swapper's hand. The published rules do not state this explicitly.
 - **Card recognition:** built from a handful of screenshots. Cards or artwork not seen before may be misread the first time; correct them with a click.
-- **Trade estimate:** assumes 4 cards per rank and 4 Jokers. The real deck composition is not known.
+- **Trade estimate:** based on the 56-card deck, but cards already traded away are not visible and are not counted.
 - **Lookahead:** uses only visible cards. Cards drawn later are unknown, so the expected balance is an estimate.
 
 ## Fair play
@@ -60,7 +60,7 @@ Warframe is a trademark of Digital Extremes Ltd. This project contains no game a
 
 ## License
 
-MIT
+Released under the MIT License. See the `LICENSE` file.
 
 ---
 
@@ -73,7 +73,7 @@ Risolvitore non ufficiale, fatto da un fan, per **Portau**, il minigioco di cart
 
 ## Cosa fa
 
-- Legge dall'immagine del gioco i 13 slot del tavolo, le due mani e di chi è il turno.
+- Legge dall'immagine del gioco i 13 slot del tavolo, le due mani, i due punteggi e di chi è il turno.
 - Consiglia una mossa guardando diverse mosse avanti con le carte scoperte dei due giocatori.
 - Elenca tutte le mosse possibili, con i punti immediati e il bilancio previsto.
 - Mostra cosa può fare l'avversario e se conviene lo scambio da 1 punto.
@@ -99,18 +99,18 @@ Impostazioni consigliate: finestra senza bordi, 16:9.
 | 4 | La carta sta fra due slot occupati, con spazi diversi ai due lati |
 | 7 | La carta sta fra due slot occupati, con spazi uguali ai due lati |
 
-Il Jolly va in qualunque slot vuoto. L'avversario può rubarlo giocando la carta vera di quello slot (senza punti). Lo scambio di una carta costa 1 punto, fino a 4 volte a partita.
+Il mazzo ha 56 carte: 4 semi da 13 più 4 Jolly. Il Jolly va in qualunque slot vuoto e fa punti come la carta giusta. Chi ha in mano la carta vera dello slot di un Jolly può scambiarla col Jolly spendendo il turno (senza punti; il Jolly passa in mano a lui). Lo scambio di una carta costa 1 punto, fino a 4 volte a partita, e richiede almeno 1 punto.
 
-Le regole vengono da una guida della community, non da una fonte ufficiale.
+Le regole seguono le [regole ufficiali di Portau](https://www.warframe.com/en/portau-rules) e la [wiki di Warframe](https://wiki.warframe.com/w/Portau).
 
 ## Limiti noti
 
 - **Layout:** tarato su screenshot 16:9 a 1920×1080. Con altri formati possono servire i cursori di *Calibrazione riquadri*.
-- **Punti:** non vengono letti dallo schermo. Inseriscili a mano se vuoi vedere il distacco; la mossa consigliata non ne dipende.
-- **Proprietà dei Jolly:** dallo schermo non si vede chi ha messo un Jolly, e da questo dipende chi può rubarlo. Clicca il rombo del Jolly per cambiare proprietario.
-- **Furto del Jolly:** non è chiaro se consumi il turno, quindi è un'opzione. Il solver presume inoltre che si possa rubare solo il Jolly dell'avversario.
+- **Punti:** letti dallo schermo (provato su pochi screenshot a 1080p). Se un punteggio è letto male, togli la spunta a *Leggi i punti dallo schermo* e scrivilo a mano; la mossa consigliata non ne dipende.
+- **Scambio dei Jolly:** di base chiunque abbia la carta giusta può scambiare un Jolly e lo scambio consuma il turno, come descrive la wiki. Due opzioni coprono le varianti (lo scambio non fa finire il turno; si scambia solo il Jolly dell'avversario). Con la seconda attiva, dallo schermo non si vede chi ha messo un Jolly: lo indichi cliccando il suo rombo.
+- **Jolly scambiato:** il solver presume che il Jolly scambiato passi in mano a chi fa lo scambio. Le regole pubblicate non lo dicono esplicitamente.
 - **Riconoscimento delle carte:** costruito su pochi screenshot. Carte o illustrazioni mai viste possono essere lette male la prima volta; basta un clic per correggerle.
-- **Stima degli scambi:** ipotizza 4 carte per valore e 4 Jolly. La composizione reale del mazzo non è nota.
+- **Stima degli scambi:** basata sul mazzo da 56 carte, ma le carte già scambiate non si vedono e non sono contate.
 - **Previsione:** usa solo le carte visibili. Le carte pescate dopo sono ignote, quindi il bilancio previsto è una stima.
 
 ## Correttezza
