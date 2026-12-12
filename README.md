@@ -60,7 +60,7 @@ Warframe is a trademark of Digital Extremes Ltd. This project contains no game a
 
 ## License
 
-Add the license you choose here (for example MIT).
+MIT
 
 ---
 
